@@ -20,6 +20,7 @@
 #define IDX_EXTRACT_NT_SECUR        3431
 // #define IDX_EXTRACT_ALT_STREAMS     3432
 #define IDX_SMART_EXTRACT           3433
+#define IDX_EXTRACT_OPEN_OUTPUT_DIR 3434
 
 #define IDX_PASSWORD_SHOW           3803
 #define IDG_PASSWORD                3807

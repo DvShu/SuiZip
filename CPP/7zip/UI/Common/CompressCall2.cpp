@@ -224,7 +224,8 @@ static HRESULT ExtractGroupCommand(const UStringVector &arcPaths,
 }
 
 void ExtractArchives(const UStringVector &arcPaths, const UString &outFolder,
-    bool showDialog, bool elimDup, UInt32 writeZone, bool smartExtract)
+    bool showDialog, bool elimDup, UInt32 writeZone, bool smartExtract,
+    NExtract::NOpenOutputDirMode::EEnum openOutputDirMode)
 {
   CExtractOptions eo;
   eo.OutputDir = us2fs(outFolder);
@@ -233,6 +234,7 @@ void ExtractArchives(const UStringVector &arcPaths, const UString &outFolder,
   eo.ElimDup.Def = elimDup;
   eo.SmartExtract.Val = smartExtract;
   eo.SmartExtract.Def = smartExtract;
+  eo.OpenOutputDirMode = openOutputDirMode;
   if (writeZone != (UInt32)(Int32)-1)
     eo.ZoneMode = (NExtract::NZoneIdMode::EEnum)writeZone;
   ExtractGroupCommand(arcPaths, showDialog, eo);

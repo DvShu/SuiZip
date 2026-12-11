@@ -251,7 +251,8 @@ static void ExtractGroupCommand(const UStringVector &arcPaths, UString &params, 
 }
 
 void ExtractArchives(const UStringVector &arcPaths, const UString &outFolder,
-    bool showDialog, bool elimDup, UInt32 writeZone, bool smartExtract)
+    bool showDialog, bool elimDup, UInt32 writeZone, bool smartExtract,
+    NExtract::NOpenOutputDirMode::EEnum openOutputDirMode)
 {
   MY_TRY_BEGIN
   UString params ('x');
@@ -264,6 +265,9 @@ void ExtractArchives(const UStringVector &arcPaths, const UString &outFolder,
     params += " -spe";
   if (smartExtract)
     params += " -sps";
+  if (openOutputDirMode != NExtract::NOpenOutputDirMode::kNone)
+    params += openOutputDirMode == NExtract::NOpenOutputDirMode::kIfDifferent ?
+        " -sopend" : " -sopen";
   if (writeZone != (UInt32)(Int32)-1)
   {
     params += " -snz";

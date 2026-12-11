@@ -181,6 +181,7 @@ enum Enum
   kDisableWildcardParsing,
   kElimDup,
   kSmartExtract,
+  kOpenOutputDirAfterExtract,
   kFullPathMode,
   kOutDirMode,
   
@@ -334,6 +335,7 @@ static const CSwitchForm kSwitchForms[] =
   { "spd", SWFRM_SIMPLE },
   { "spe", SWFRM_MINUS },
   { "sps", SWFRM_SIMPLE },
+  { "sopen", NSwitchType::kChar, false, 0, "d" },
   { "spf", SWFRM_STRING_SINGL(0) },
   { "spo", NSwitchType::kChar, false, 1, "dcr" }, // kOutDirMode
 
@@ -1458,6 +1460,10 @@ void CArcCmdLineParser::Parse2(CArcCmdLineOptions &options)
   }
   if (parser[NKey::kSmartExtract].ThereIs)
     options.ExtractOptions.SmartExtract.Def = options.ExtractOptions.SmartExtract.Val = true;
+  if (parser[NKey::kOpenOutputDirAfterExtract].ThereIs)
+    options.ExtractOptions.OpenOutputDirMode =
+        parser[NKey::kOpenOutputDirAfterExtract].PostCharIndex < 0 ?
+        NExtract::NOpenOutputDirMode::kAlways : NExtract::NOpenOutputDirMode::kIfDifferent;
   
   NWildcard::ECensorPathMode censorPathMode = NWildcard::k_RelatPath;
   bool fullPathMode = parser[NKey::kFullPathMode].ThereIs;

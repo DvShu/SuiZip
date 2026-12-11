@@ -1332,7 +1332,10 @@ HRESULT CZipContextMenu::InvokeCommandCommon(const CCommandMapItem &cmi)
             (cmdID == kExtract), // showDialog
             (cmdID == kExtractTo) && _elimDup.Val, // elimDup
             _writeZone,
-            (cmdID == kExtractHere) || ((cmdID == kExtractTo) && _smartExtract.Val)
+            (cmdID == kExtractHere) || ((cmdID == kExtractTo) && _smartExtract.Val),
+            (cmdID == kExtractHere) ? NExtract::NOpenOutputDirMode::kIfDifferent :
+            (cmdID == kExtractTo) ? NExtract::NOpenOutputDirMode::kAlways :
+            NExtract::NOpenOutputDirMode::kNone
             );
         break;
       }

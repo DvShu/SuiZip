@@ -5,6 +5,8 @@
 
 #include "../../../Common/MyString.h"
 
+#include "ExtractMode.h"
+
 UString GetQuotedString(const UString &s);
 
 HRESULT CompressFiles(
@@ -16,7 +18,8 @@ HRESULT CompressFiles(
     bool email, bool showDialog, bool waitFinish);
 
 void ExtractArchives(const UStringVector &arcPaths, const UString &outFolder,
-    bool showDialog, bool elimDup, UInt32 writeZone, bool smartExtract = false);
+    bool showDialog, bool elimDup, UInt32 writeZone, bool smartExtract = false,
+    NExtract::NOpenOutputDirMode::EEnum openOutputDirMode = NExtract::NOpenOutputDirMode::kNone);
 void TestArchives(const UStringVector &arcPaths, bool hashMode = false);
 
 void CalcChecksum(const UStringVector &paths,

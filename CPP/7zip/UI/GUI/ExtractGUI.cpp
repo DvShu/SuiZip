@@ -2,6 +2,8 @@
 
 #include "StdAfx.h"
 
+#include <shellapi.h>
+
 #include "../../../Common/IntToString.h"
 #include "../../../Common/StringConvert.h"
 
@@ -87,6 +89,7 @@ public:
   UString Title;
 
   CPropNameValPairs Pairs;
+  CDecompressStat Stat;
 };
 
 
@@ -100,8 +103,6 @@ void CThreadExtracting::ProcessWasFinished_GuiVirt()
 
 HRESULT CThreadExtracting::ProcessVirt()
 {
-  CDecompressStat Stat;
-  
   #ifndef Z7_SFX
   /*
   if (HashBundle)
@@ -243,6 +244,8 @@ HRESULT ExtractGUI(
       
       #ifndef Z7_SFX
       options.SmartExtract = dialog.SmartExtract;
+      options.OpenOutputDirMode = dialog.OpenOutputDirAfterExtract ?
+          NExtract::NOpenOutputDirMode::kAlways : NExtract::NOpenOutputDirMode::kNone;
       if (options.SmartExtract.Val && dialog.SmartExtractAddArcName &&
           options.PathMode != NExtract::NPathMode::kAbsPaths)
         options.OutDirMode = NExtractOutDirMode::k_AddArcName;
@@ -299,5 +302,34 @@ HRESULT ExtractGUI(
 
   RINOK(extracter.Create(title, hwndParent))
   messageWasDisplayed = extracter.ThreadFinishedOK && extracter.MessagesDisplayed;
+
+  #ifndef Z7_SFX
+  // Extraction can return S_OK after reporting file errors. Only open folders
+  // once the entire operation has finished successfully, including its callbacks.
+  if (options.OpenOutputDirMode != NExtract::NOpenOutputDirMode::kNone
+      && extracter.Result == S_OK
+      && extractCallback->IsOK())
+    FOR_VECTOR (i, extracter.Stat.OutputDirs)
+    {
+      FString path = extracter.Stat.OutputDirs[i];
+      const unsigned rootSize = NName::GetRootPrefixSize(path);
+      while (path.Len() > rootSize && IsPathSepar(path.Back()))
+        path.DeleteBack();
+      if (NFind::DoesDirExist_FollowLink(path))
+      {
+        const UString folder = fs2us(path);
+        SHELLEXECUTEINFOW launch = {};
+        launch.cbSize = sizeof(launch);
+        // The standalone extraction process exits immediately after this call.
+        launch.fMask = SEE_MASK_NOASYNC | SEE_MASK_FLAG_NO_UI;
+        launch.hwnd = hwndParent;
+        launch.lpVerb = L"open";
+        launch.lpFile = folder;
+        launch.nShow = SW_SHOWNORMAL;
+        ::ShellExecuteExW(&launch);
+      }
+    }
+  #endif
+
   return extracter.Result;
 }

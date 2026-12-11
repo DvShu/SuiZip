@@ -94,6 +94,7 @@ public:
   #ifndef Z7_SFX
   CBoolPair SmartExtract;
   bool SmartExtractAddArcName;
+  bool OpenOutputDirAfterExtract;
   #endif
 
   INT_PTR Create(HWND aWndParent = NULL)
@@ -114,6 +115,7 @@ public:
     #ifndef Z7_SFX
     SmartExtract.Val = true;
     SmartExtractAddArcName = false;
+    OpenOutputDirAfterExtract = true;
     #endif
   }
 

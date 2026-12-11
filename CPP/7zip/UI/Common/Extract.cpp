@@ -68,8 +68,10 @@ static HRESULT DecompressArchive(
     IFolderArchiveExtractCallback *callbackFAE,
     CArchiveExtractCallback *ecs,
     UString &errorMessage,
-    UInt64 &stdInProcessed)
+    UInt64 &stdInProcessed,
+    FString &outputDir)
 {
+  outputDir.Empty();
   const CArc &arc = arcLink.Arcs.Back();
   stdInProcessed = 0;
   IInArchive *archive = arc.Archive;
@@ -295,7 +297,11 @@ static HRESULT DecompressArchive(
   if (result == S_OK)
     result = res2;
 
-  return callback->ExtractResult(result);
+  const HRESULT callbackResult = callback->ExtractResult(result);
+  if (result == S_OK && callbackResult == S_OK
+      && !options.TestMode && !options.StdInMode && !options.StdOutMode)
+    outputDir = outDir;
+  return callbackResult;
 }
 
 /* v9.31: BUG was fixed:
@@ -595,6 +601,7 @@ HRESULT Extract(
           false;
         #endif
 
+    FString outputDir;
     RINOK(DecompressArchive(
         codecs,
         arcLink,
@@ -603,7 +610,7 @@ HRESULT Extract(
         options,
         calcCrc,
         extractCallback, faeCallback, ecs,
-        errorMessage, packProcessed))
+        errorMessage, packProcessed, outputDir))
 
     if (!options.StdInMode)
       packProcessed = fi.Size + arcLink.VolumesSize;
@@ -612,6 +619,28 @@ HRESULT Extract(
     ecs->LocalProgressSpec->OutSize = ecs->UnpackSize;
     if (!errorMessage.IsEmpty())
       return E_FAIL;
+
+    if (options.OpenOutputDirMode != NExtract::NOpenOutputDirMode::kNone
+        && !outputDir.IsEmpty())
+    {
+      FString fullOutputDir, archiveDir, archiveName;
+      if (MyGetFullPathName(outputDir, fullOutputDir)
+          && GetFullPathAndSplit(us2fs(arcPathsFull[i]), archiveDir, archiveName))
+      {
+        NName::NormalizeDirPathPrefix(fullOutputDir);
+        NName::NormalizeDirPathPrefix(archiveDir);
+        if (options.OpenOutputDirMode == NExtract::NOpenOutputDirMode::kAlways
+            || CompareFileNames(fullOutputDir, archiveDir) != 0)
+        {
+          unsigned dirIndex = 0;
+          for (; dirIndex < st.OutputDirs.Size(); dirIndex++)
+            if (CompareFileNames(st.OutputDirs[dirIndex], fullOutputDir) == 0)
+              break;
+          if (dirIndex == st.OutputDirs.Size())
+            st.OutputDirs.Add(fullOutputDir);
+        }
+      }
+    }
   }
 
   if (multi || thereAreNotOpenArcs)

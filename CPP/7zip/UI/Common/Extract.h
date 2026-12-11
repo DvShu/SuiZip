@@ -30,6 +30,7 @@ struct CExtractOptionsBase
 
   bool ExcludeDirItems;
   bool ExcludeFileItems;
+  NExtract::NOpenOutputDirMode::EEnum OpenOutputDirMode;
 
   bool PathMode_Force;
   bool OverwriteMode_Force;
@@ -46,6 +47,7 @@ struct CExtractOptionsBase
   CExtractOptionsBase():
       ExcludeDirItems(false),
       ExcludeFileItems(false),
+      OpenOutputDirMode(NExtract::NOpenOutputDirMode::kNone),
       PathMode_Force(false),
       OverwriteMode_Force(false),
       PathMode(NExtract::NPathMode::kFullPaths),
@@ -85,6 +87,7 @@ struct CExtractOptions: public CExtractOptionsBase
 
 struct CDecompressStat
 {
+  FStringVector OutputDirs;
   UInt64 NumArchives;
   UInt64 UnpackSize;
   UInt64 AltStreams_UnpackSize;
@@ -95,6 +98,7 @@ struct CDecompressStat
 
   void Clear()
   {
+    OutputDirs.Clear();
     NumArchives = UnpackSize = AltStreams_UnpackSize = PackSize = NumFolders = NumFiles = NumAltStreams = 0;
   }
 };

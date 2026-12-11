@@ -46,6 +46,8 @@ static const wchar_t *FindLangString(UInt32 langID)
       return L"智能解压到当前位置";
     if (langID == IDX_SMART_EXTRACT)
       return L"智能解压";
+    if (langID == IDX_EXTRACT_OPEN_OUTPUT_DIR)
+      return L"解压完成后立即打开目录";
     switch (langID)
     {
       case IDD_FOLDERS: return L"临时文件";

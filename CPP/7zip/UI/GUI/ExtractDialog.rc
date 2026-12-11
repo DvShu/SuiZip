@@ -2,7 +2,7 @@
 #include "../../GuiCommon.rc"
 
 #define xc 336
-#define yc 180
+#define yc 190
 
 #undef g1xs
 #undef g2x
@@ -51,6 +51,8 @@ BEGIN
 //            g2x, m + 104, g2xs, 10
   CONTROL   "Restore file security", IDX_EXTRACT_NT_SECUR, MY_CHECKBOX,
             g2x, m + 104, g2xs, 10
+
+  MY_CONTROL_CHECKBOX ( "Open destination folder immediately after extraction", IDX_EXTRACT_OPEN_OUTPUT_DIR, m, 158, xc)
   
   DEFPUSHBUTTON  "OK",     IDOK,     bx3, by, bxs, bys, WS_GROUP
   PUSHBUTTON     "Cancel", IDCANCEL, bx2, by, bxs, bys

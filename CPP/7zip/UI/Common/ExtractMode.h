@@ -39,6 +39,16 @@ namespace NZoneIdMode
   };
 }
 
+namespace NOpenOutputDirMode
+{
+  enum EEnum
+  {
+    kNone,
+    kIfDifferent,
+    kAlways
+  };
+}
+
 }
 
 #endif

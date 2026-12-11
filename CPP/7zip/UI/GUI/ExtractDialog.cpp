@@ -82,6 +82,7 @@ static const UInt32 kLangIDs[] =
   IDX_EXTRACT_ELIM_DUP,
   #ifndef Z7_SFX
   IDX_SMART_EXTRACT,
+  IDX_EXTRACT_OPEN_OUTPUT_DIR,
   #endif
   IDG_PASSWORD,
   IDX_PASSWORD_SHOW
@@ -161,6 +162,7 @@ bool CExtractDialog::OnInit()
   _passwordControl.SetText(Password);
   _passwordControl.SetPasswordChar(TEXT('*'));
   _pathName.Attach(GetItem(IDE_EXTRACT_NAME));
+  CheckButton(IDX_EXTRACT_OPEN_OUTPUT_DIR, OpenOutputDirAfterExtract);
   #endif
 
   #ifdef Z7_NO_REGISTRY
@@ -313,6 +315,7 @@ void CExtractDialog::OnOK()
   // _filesMode = (NExtractionDialog::NFilesMode::EEnum)GetFilesMode();
 
   _passwordControl.GetText(Password);
+  OpenOutputDirAfterExtract = IsButtonCheckedBool(IDX_EXTRACT_OPEN_OUTPUT_DIR);
 
   #endif
 
